@@ -116,6 +116,8 @@ build twice. The Linux `msrv` job runs
   `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`,
   `rustup run 1.85 cargo check --locked --all-targets`,
   `rustup run 1.85 cargo check --locked --all-targets --all-features` and `scripts/check-public.sh`.
+  `/workflow:next` runs the same commands as the `gate` in `.claude/next.yml`, so it needs `cargo-hack` and the 1.85
+  toolchain installed; a PR that changes one list changes the other.
 - **Keep `README.md` current.** It is the project's public face. A PR that changes what a user sees (install
   steps, commands, flags, examples, supported features, milestone state) updates the README in the same PR. Label
   planned features as planned; never describe something as working before it does. Every Rust code block in it

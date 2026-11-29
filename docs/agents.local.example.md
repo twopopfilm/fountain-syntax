@@ -18,8 +18,8 @@ also hold the sections their templates add.
 
 ## Tools
 
-- Rust: the stable toolchain, and whether the 1.85 toolchain (the minimum supported version) is installed:
-- `cargo-hack` (version; `AGENTS.md` pins the one CI uses):
+- Rust: the stable toolchain, and whether the 1.85 toolchain (the minimum supported version; the `/workflow:next` gate runs it) is installed:
+- `cargo-hack` (version; `AGENTS.md` pins the one CI uses; the `/workflow:next` gate runs it):
 - `uv` (runs `scripts/screenplay-tools-diff.py`):
 - `jq` (filters the board reader's JSON, as `AGENTS.md` shows):
 - `gh` (signed in; opens PRs and edits issues, and the board reader calls it):
