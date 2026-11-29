@@ -134,14 +134,14 @@ build twice. The Linux `msrv` job runs
   `[Unreleased]` and updates the link references at the foot of the file, and updates the README if a statement
   changes. A release that starts a new minor version also updates the supported-versions table in `SECURITY.md`. After
   the maintainer merges it, the maintainer pushes the tag `vx.y.z` on the squash commit; an agent never pushes a
-  release tag. `.github/workflows/publish.yml` then runs `scripts/check-release.sh`, calls `ci.yml`, waits for the
-  maintainer's approval in the `crates-io` environment and runs `cargo publish --locked`. crates.io trusts that
-  workflow file and environment (trusted publishing), so no token is stored. Never move or delete a tag (a ruleset
-  blocks it): fix forward with a new patch version. 0.1.0 was published by hand, since a crate's first version can't
-  come from a workflow. "Run workflow" on `main` rehearses everything except the publish, and
-  `scripts/check-release.sh` with no arguments rehearses the guard locally. Until the maintainer has created the
-  `crates-io` environment (with themself as required reviewer) and registered the trusted publisher on crates.io, no
-  tag may be pushed.
+  release tag. `.github/workflows/publish.yml` then runs `scripts/check-release.sh`, packages the crate with
+  `cargo publish --dry-run --locked`, calls `ci.yml`, waits for the maintainer's approval in the `crates-io`
+  environment and runs `cargo publish --locked`. crates.io trusts that workflow file and environment (trusted
+  publishing), so no token is stored. Never move or delete a tag (a ruleset blocks it): fix forward with a new patch
+  version. 0.1.0 was published by hand, since a crate's first version can't come from a workflow. "Run workflow" on
+  `main` rehearses everything except the publish, and `scripts/check-release.sh` with no arguments rehearses the guard
+  locally. Until the maintainer has created the `crates-io` environment (with themself as required reviewer) and
+  registered the trusted publisher on crates.io, no tag may be pushed.
 
 ## /next: project rules
 

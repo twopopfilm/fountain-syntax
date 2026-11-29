@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fails unless a release tag is safe to publish. The publish workflow runs it first, on a tag push; run it by hand
-# (no arguments) to rehearse a release before any tag exists.
+# Fails unless a release tag is safe to publish. The publish workflow runs it first, on a tag push or a manual run;
+# run it by hand (no arguments) to rehearse a release before any tag exists.
 #
 # Usage: scripts/check-release.sh [TAG] [COMMIT]
 #   TAG     the tag to publish; empty or missing means "v" plus the version in Cargo.toml
