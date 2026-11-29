@@ -123,6 +123,12 @@ build twice. The Linux `msrv` job runs
   planned features as planned; never describe something as working before it does. Every Rust code block in it
   is a doctest (`src/lib.rs` includes it), so `cargo test` runs it and a broken example fails the build. The `sh`
   install line is not run.
+- **Keep `CHANGELOG.md` current.** A PR that changes what a user of the crate sees (the public API, parsing, writing
+  or diagnostic behaviour, an error message, a Cargo feature, the minimum supported Rust, or a ruling or the prose of
+  `SPEC.md`) adds a line under `[Unreleased]` in the same PR, under the heading of its kind (Added, Changed,
+  Deprecated, Removed, Fixed, Security, or this file's own Deferred). A PR that changes only tests, CI, scripts, agent
+  instructions or research notes adds none. At release the release PR moves `[Unreleased]` under a version heading
+  (see Release).
 - **Release.** A release PR bumps `version` in `Cargo.toml` (and `Cargo.lock`), moves `[Unreleased]` in `CHANGELOG.md`
   under a `## [x.y.z] - YYYY-MM-DD` heading (the form `scripts/check-release.sh` requires), leaves an empty
   `[Unreleased]` and updates the link references at the foot of the file, and updates the README if a statement
