@@ -7,7 +7,11 @@ gate:
   - run: cargo test
   - run: cargo clippy --all-targets --all-features -- -D warnings
   - run: cargo test --all-features
+  - run: cargo hack clippy --feature-powerset --exclude-features default --all-targets -- -D warnings
+  - run: cargo hack test --feature-powerset --exclude-features default
   - run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
+  - run: rustup run 1.85 cargo check --locked --all-targets
+  - run: rustup run 1.85 cargo check --locked --all-targets --all-features
 risk_paths: {paths: [], escalate: []}
 hard_areas: {unit: "", areas: []}
 status_doc: [README.md, docs/brief.md]
