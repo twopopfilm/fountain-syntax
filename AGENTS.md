@@ -126,8 +126,8 @@ build twice. The Linux `msrv` job runs
 - **Keep `CHANGELOG.md` current.** A PR that changes what a user of the crate sees (the public API, parsing, writing
   or diagnostic behaviour, an error message, a Cargo feature, the minimum supported Rust, or a ruling or the prose of
   `SPEC.md`) adds a line under `[Unreleased]` in the same PR, under the heading of its kind (Added, Changed,
-  Deprecated, Removed, Fixed, Security, or this file's own Deferred). A PR that changes only tests, CI, scripts, agent
-  instructions or research notes adds none. At release the release PR moves `[Unreleased]` under a version heading
+  Deprecated, Removed, Fixed, Security, or the changelog's own Deferred). A PR that changes only tests, CI, scripts,
+  agent instructions or research notes adds none. At release the release PR moves `[Unreleased]` under a version heading
   (see Release).
 - **Release.** A release PR bumps `version` in `Cargo.toml` (and `Cargo.lock`), moves `[Unreleased]` in `CHANGELOG.md`
   under a `## [x.y.z] - YYYY-MM-DD` heading (the form `scripts/check-release.sh` requires), leaves an empty
