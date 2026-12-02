@@ -140,8 +140,10 @@ build twice. The Linux `msrv` job runs
   publishing), so no token is stored. Never move or delete a tag (a ruleset blocks it): fix forward with a new patch
   version. 0.1.0 was published by hand, since a crate's first version can't come from a workflow. "Run workflow" on
   `main` rehearses everything except the publish, and `scripts/check-release.sh` with no arguments rehearses the guard
-  locally. Until the maintainer has created the `crates-io` environment (with themself as required reviewer) and
-  registered the trusted publisher on crates.io, no tag may be pushed.
+  locally. The one-time setup is done: the `crates-io` environment (the maintainer as required reviewer, deployments
+  limited to `v*` tags) and the crates.io trusted publisher (owner `twopopfilm`, repository `fountain-syntax`, workflow
+  `publish.yml`, environment `crates-io`). If either is changed or recreated, no tag may be pushed until both match
+  again.
 
 ## /next: project rules
 
