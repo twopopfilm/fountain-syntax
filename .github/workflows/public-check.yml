@@ -16,10 +16,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
           # On a PR, check the branch's own commits, not GitHub's synthetic merge commit, which carries the
           # account's default web email rather than the noreply address.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Local paths, emails and commit identities
         run: scripts/check-public.sh
       - name: Secrets (gitleaks)
-        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact --verbose
+        # gitleaks v8.30.1, pinned by digest (Docker pulls by the digest; the tag is for readers). Dependabot can't
+        # read a docker run line, so bump it by hand: take the new release tag and read its digest from ghcr.io.
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact --verbose
