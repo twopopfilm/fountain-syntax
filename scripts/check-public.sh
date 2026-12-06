@@ -8,6 +8,8 @@
 # Names to forbid are read from a private list outside the repository (one extended regex per line):
 #   ${TWOPOP_PUBLICCHECK_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/twopop/publiccheck.local}
 # A line containing "public-check: allow" is skipped.
+# In commit messages (not files), the exact trailer line Dependabot adds to every commit is skipped too: it holds
+# GitHub's generic support address, not personal data.
 
 set -euo pipefail
 
@@ -20,6 +22,7 @@ PATH_PATTERN='(/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|[A-Za-z]:\\+Users\\+
 EMAIL_PATTERN='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 EMAIL_ALLOWED='(noreply|example\.(com|org|net)|@localhost)'
 ALLOW_MARKER='public-check: allow'
+DEPENDABOT_TRAILER='Signed-off-by: dependabot[bot] <support@github.com>'
 
 failures=0
 
@@ -56,7 +59,7 @@ while IFS= read -r -d '' file; do
 done < <(git ls-files -z --cached --others --exclude-standard)
 
 if git rev-parse --verify --quiet HEAD >/dev/null; then
-  scan_text "commit messages" "$(git log --format='%H%n%B')"
+  scan_text "commit messages" "$(git log --format='%H%n%B' | grep -vxF "$DEPENDABOT_TRAILER" || true)"
   bad_ids=$(git log --format='%h %ae %ce' | grep -vE "^[0-9a-f]+ [^ ]*$EMAIL_ALLOWED[^ ]* [^ ]*$EMAIL_ALLOWED" || true)
   [[ -n "$bad_ids" ]] && report "commit author or committer email is not a noreply address:"$'\n'"$bad_ids"
 fi
