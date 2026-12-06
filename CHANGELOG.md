@@ -10,7 +10,8 @@ release. 0.1.0 is the first release.
 
 ### Changed
 
-- `SPEC.md` row `OFF-9a` now notes that screenplay-tools reads `FADE IN:` as a scene heading, and the 6.1 Reference parser column may cite screenplay-tools; no ruling changes.
+- `SPEC.md` row `OFF-9a` now notes that screenplay-tools reads `FADE IN:` as a scene heading, and the 6.1 Reference
+  parser column may cite screenplay-tools; no ruling changes.
 - `SPEC.md` row `OFF-11c` now says that a plain forced cue with a last caret (`@NAME ^`) is dual.
 - `SPEC.md` §4.0 and §3.3 now agree with rows `OFF-11c` and `OFF-6d`: a caret that is not last leaves the line a cue,
   with the caret in the name, and the trailing space after a bare heading prefix (`INT `) counts as its separator.
