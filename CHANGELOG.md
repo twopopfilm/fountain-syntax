@@ -6,8 +6,12 @@ release. 0.1.0 is the first release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-06
+
 ### Changed
 
+- `SPEC.md` row `OFF-9a` now notes that screenplay-tools reads `FADE IN:` as a scene heading, and the 6.1 Reference
+  parser column may cite screenplay-tools; no ruling changes.
 - `SPEC.md` row `OFF-11c` now says that a plain forced cue with a last caret (`@NAME ^`) is dual.
 - `SPEC.md` §4.0 and §3.3 now agree with rows `OFF-11c` and `OFF-6d`: a caret that is not last leaves the line a cue,
   with the caret in the name, and the trailing space after a bare heading prefix (`INT `) counts as its separator.
@@ -42,5 +46,6 @@ release. 0.1.0 is the first release.
 
 - A WASM build for a browser playground, until after 0.1.
 
-[Unreleased]: https://github.com/twopopfilm/fountain-syntax/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/twopopfilm/fountain-syntax/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/twopopfilm/fountain-syntax/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/twopopfilm/fountain-syntax/releases/tag/v0.1.0
