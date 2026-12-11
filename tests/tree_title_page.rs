@@ -120,7 +120,8 @@ fn off_17a_what_starts_a_title_page() {
     ] {
         assert!(!is_title_page(src), "{src:?}");
     }
-    // A key keeps its inner spaces and punctuation of the allowed kinds, and may be indented.
+    // `.` is not a key character, so `  Mr. O: x` is no key line and gives no keys. The next line
+    // shows an allowed key (inner spaces, `-`, `_`, `'`, `&`) that is indented.
     assert_eq!(keys("  Mr. O: x"), Vec::<String>::new());
     assert_eq!(keys("  Draft-date_1 & o'k: x"), ["Draft-date_1 & o'k"]);
 }
@@ -337,15 +338,53 @@ fn off_15f_note_in_title_page() {
         r#"Document(TitlePage(TitleEntry(TitleKey(Text"Title") Colon":" LineBreak"\n" Note(Marker"[[" Text"n" Marker"]]") LineBreak"\n" Whitespace"\t" TitleValue(Text"x"))))"#
     );
     // After the last entry it is still in the page, which ends at the blank line.
-    let doc = parse_checked("Title: x\n/* b */\n\nb");
-    assert_eq!(top(&doc), [NodeKind::TitlePage, NodeKind::Action]);
-    assert_eq!(find(&doc, NodeKind::Boneyard).len(), 1);
+    let src = "Title: x\n/* b */\n\nb";
+    assert_eq!(
+        tree(src),
+        r#"Document(TitlePage(TitleEntry(TitleKey(Text"Title") Colon":" Whitespace" " TitleValue(Text"x")) LineBreak"\n" Boneyard(Marker"/*" Text" b " Marker"*/")) Gap(LineBreak"\n" LineBreak"\n") Action(Text"b"))"#
+    );
+    assert_eq!(find(&parse_checked(src), NodeKind::Boneyard).len(), 1);
+    // A Boneyard that holds a blank line does not end the page.
+    assert_eq!(
+        tree("Title: x\n/* a\n\nb */\nAuthor: y"),
+        r#"Document(TitlePage(TitleEntry(TitleKey(Text"Title") Colon":" Whitespace" " TitleValue(Text"x")) LineBreak"\n" Boneyard(Marker"/*" Text" a" LineBreak"\n" LineBreak"\n" Text"b " Marker"*/") LineBreak"\n" TitleEntry(TitleKey(Text"Author") Colon":" Whitespace" " TitleValue(Text"y"))))"#
+    );
     // A Note inside a key line splits the text; the visible text is what is read.
-    let doc = parse_checked("Ti[[n]]tle: x");
-    assert_eq!(top(&doc), [NodeKind::TitlePage]);
+    assert_eq!(
+        tree("Ti[[n]]tle: x"),
+        r#"Document(TitlePage(TitleEntry(TitleKey(Text"Ti" Note(Marker"[[" Text"n" Marker"]]") Text"tle") Colon":" Whitespace" " TitleValue(Text"x"))))"#
+    );
     // A Note that fuses two lines makes one key line.
-    let doc = parse_checked("Title: a [[n\nm]] b\nAuthor: c");
-    assert_eq!(find(&doc, NodeKind::TitleEntry).len(), 2);
+    let src = "Title: a [[n\nm]] b\nAuthor: c";
+    assert_eq!(
+        tree(src),
+        r#"Document(TitlePage(TitleEntry(TitleKey(Text"Title") Colon":" Whitespace" " TitleValue(Text"a " Note(Marker"[[" Text"n" LineBreak"\n" Text"m" Marker"]]") Text" b")) LineBreak"\n" TitleEntry(TitleKey(Text"Author") Colon":" Whitespace" " TitleValue(Text"c"))))"#
+    );
+    assert_eq!(find(&parse_checked(src), NodeKind::TitleEntry).len(), 2);
+}
+
+/// SPEC 4.1 (hidden spans in a key line; `OFF-17a`)
+#[test]
+fn spec_4_1_hidden_span_is_not_a_value() {
+    // A key whose only value is a Note starts no page, and neither does an indented Note-only line.
+    assert_eq!(
+        tree("Title: [[n]]\n\nx"),
+        r#"Document(Action(Text"Title:" Whitespace" " Note(Marker"[[" Text"n" Marker"]]")) Gap(LineBreak"\n" LineBreak"\n") Action(Text"x"))"#
+    );
+    assert_eq!(
+        tree("Title:\n   [[n]]\n\nx"),
+        r#"Document(Action(Text"Title:") Gap(LineBreak"\n" Whitespace"   ") Note(Marker"[[" Text"n" Marker"]]") Gap(LineBreak"\n" LineBreak"\n") Action(Text"x"))"#
+    );
+    // A visible indented line after it makes a page.
+    assert_eq!(
+        tree("Title: [[n]]\n\tx"),
+        r#"Document(TitlePage(TitleEntry(TitleKey(Text"Title") Colon":" Whitespace" " Note(Marker"[[" Text"n" Marker"]]") LineBreak"\n" Whitespace"\t" TitleValue(Text"x"))))"#
+    );
+    // A later key whose value is only a Note is still an entry.
+    assert_eq!(
+        tree("Title: a\nAuthor: [[n]]"),
+        r#"Document(TitlePage(TitleEntry(TitleKey(Text"Title") Colon":" Whitespace" " TitleValue(Text"a")) LineBreak"\n" TitleEntry(TitleKey(Text"Author") Colon":" Whitespace" " Note(Marker"[[" Text"n" Marker"]]"))))"#
+    );
 }
 
 /// EXT-open-keys-1
