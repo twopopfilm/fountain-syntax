@@ -132,7 +132,7 @@ fn blocks_and_layout(input: &Input<'_>, out: &mut Vec<Diagnostic>) {
     for (i, (line, &role)) in input.lines.iter().zip(roles).enumerate() {
         let t = line.visible.trim_start_matches([' ', '\t']);
         let mut push = |code| out.push(Diagnostic::new(code, line.span));
-        if t.starts_with("==") && classify::shape(t) != LineShape::PageBreak {
+        if t.starts_with("==") && !matches!(classify::shape(t), LineShape::PageBreak(_)) {
             push(C::AmbiguousEquals);
         }
         if i > 0
