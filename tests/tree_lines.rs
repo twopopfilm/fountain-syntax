@@ -143,6 +143,10 @@ fn tree_invariants_exhaustive() {
         "[[n]]\n\nA:\n[[n]]\n\tv /* x\n */ w\n/* y */\n\nb",
         "a: b [[c\n\nd]]\n  \n\ta: b\n \n",
         "# a\nTitle: b\n\nc",
+        // A hidden span that ends a line, starts one, or fills a cue's line.
+        "INT. A [[n]]",
+        "[[n]]INT. A",
+        ">FIN<[[n]]",
     ] {
         parse_checked(s);
     }

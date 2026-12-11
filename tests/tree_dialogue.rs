@@ -694,3 +694,79 @@ fn hidden_placement_trailing_note_in_parenthetical() {
         r#"Document(DialogueBlock(CharacterCue(CharacterName(Text"MARA")) LineBreak"\n" Parenthetical(Text"(soft)" Whitespace" " Note(Marker"[[" Text"n" Marker"]]"))))"#
     );
 }
+
+/// A cue right after a Section, a Synopsis or an invisible line, with no blank line between, is still a cue.
+#[test]
+fn cue_after_section_synopsis_and_invisible_line() {
+    let block = r#"DialogueBlock(CharacterCue(CharacterName(Text"MARA")) LineBreak"\n" Dialogue(Text"hi"))"#;
+    for (src, head) in [
+        ("# S", r##"Section(Marker"#" Whitespace" " Text"S")"##),
+        ("= S", r#"Synopsis(Marker"=" Whitespace" " Text"S")"#),
+        ("[[n]]", r#"Note(Marker"[[" Text"n" Marker"]]")"#),
+    ] {
+        assert_eq!(
+            tree(&format!("{src}\nMARA\nhi")),
+            format!(r#"Document({head} Gap(LineBreak"\n") {block})"#),
+            "{src:?}"
+        );
+    }
+}
+
+/// OFF-1b: a line of exactly two spaces right after a forced cue is an empty Dialogue line, and the block goes on.
+#[test]
+fn off_1b_two_space_line_after_forced_cue() {
+    assert_eq!(
+        tree("@MARA\n  \nhi"),
+        r#"Document(DialogueBlock(CharacterCue(Sigil"@" CharacterName(Text"MARA")) LineBreak"\n" Dialogue(Whitespace"  ") LineBreak"\n" Dialogue(Text"hi")))"#
+    );
+}
+
+/// A forced cue right after an Action line starts a block without a blank line before it.
+#[test]
+fn forced_cue_interrupts_action() {
+    assert_eq!(
+        tree("a\n@MARA\nhi"),
+        r#"Document(Action(Text"a") Gap(LineBreak"\n") DialogueBlock(CharacterCue(Sigil"@" CharacterName(Text"MARA")) LineBreak"\n" Dialogue(Text"hi")))"#
+    );
+}
+
+/// A Parenthetical keeps a trailing hidden span as its own child.
+#[test]
+fn parenthetical_with_trailing_hidden_span() {
+    assert_eq!(
+        tree("MARA\n(wry) [[n]]\nhi"),
+        r#"Document(DialogueBlock(CharacterCue(CharacterName(Text"MARA")) LineBreak"\n" Parenthetical(Text"(wry)" Whitespace" " Note(Marker"[[" Text"n" Marker"]]")) LineBreak"\n" Dialogue(Text"hi")))"#
+    );
+}
+
+/// `A\nB\nC`: a cue and two Dialogue lines, one block.
+#[test]
+fn cue_then_two_dialogue_lines() {
+    assert_eq!(
+        tree("A\nB\nC"),
+        r#"Document(DialogueBlock(CharacterCue(CharacterName(Text"A")) LineBreak"\n" Dialogue(Text"B") LineBreak"\n" Dialogue(Text"C")))"#
+    );
+}
+
+/// OFF-15e and SPEC 8.4: a standalone Note inside a Dialogue block spans only `[[n]]`; its indent is a `Whitespace`
+/// token directly under the `DialogueBlock`.
+#[test]
+fn off_15e_indented_note_in_dialogue_block() {
+    let doc = parse_checked("MARA\n  [[n]]\nhi");
+    assert_eq!(
+        dump(doc.root()),
+        r#"Document(DialogueBlock(CharacterCue(CharacterName(Text"MARA")) LineBreak"\n" Whitespace"  " Note(Marker"[[" Text"n" Marker"]]") LineBreak"\n" Dialogue(Text"hi")))"#
+    );
+    assert_eq!(find(&doc, NodeKind::Note)[0].text(), "[[n]]");
+}
+
+/// OFF-15e and SPEC 8.4: the same ruling under an `Action`.
+#[test]
+fn off_15e_indented_note_in_action() {
+    let doc = parse_checked("Some action.\n  [[n]]\nmore.");
+    assert_eq!(
+        dump(doc.root()),
+        r#"Document(Action(Text"Some action." LineBreak"\n" Whitespace"  " Note(Marker"[[" Text"n" Marker"]]") LineBreak"\n" Text"more."))"#
+    );
+    assert_eq!(find(&doc, NodeKind::Note)[0].text(), "[[n]]");
+}

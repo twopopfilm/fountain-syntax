@@ -211,3 +211,57 @@ fn hidden_placement_splits_token() {
         r#"Document(Action(Text"Ma" Note(Marker"[[" Text"n" Marker"]]") Text"ra"))"#
     );
 }
+
+/// OFF-2a: CRLF inside a hidden span stays a `LineBreak` token of the span, and the span is a child of its element.
+#[test]
+fn off_2a_crlf_inside_hidden_span() {
+    assert_eq!(
+        dump(parse_checked("a\r\n[[x\r\ny]]\r\nb").root()),
+        r#"Document(Action(Text"a" LineBreak"\r\n" Note(Marker"[[" Text"x" LineBreak"\r\n" Text"y" Marker"]]") LineBreak"\r\n" Text"b"))"#
+    );
+}
+
+/// OFF-2a: a lone `\r` inside a hidden span is a `LineBreak` token too.
+#[test]
+fn off_2a_lone_cr_inside_hidden_span() {
+    assert_eq!(
+        dump(parse_checked("a\r[[x\ry]]\rb").root()),
+        r#"Document(Action(Text"a" LineBreak"\r" Note(Marker"[[" Text"x" LineBreak"\r" Text"y" Marker"]]") LineBreak"\r" Text"b"))"#
+    );
+}
+
+/// SPEC 8.4: a hidden span at the start of an element, at its end, and filling a whole file.
+#[test]
+fn hidden_span_at_start_and_end_of_file() {
+    let t = |s| dump(parse_checked(s).root());
+    assert_eq!(
+        t("[[n]] a"),
+        r#"Document(Action(Note(Marker"[[" Text"n" Marker"]]") Whitespace" " Text"a"))"#
+    );
+    assert_eq!(
+        t("a [[n]]"),
+        r#"Document(Action(Text"a" Whitespace" " Note(Marker"[[" Text"n" Marker"]]")))"#
+    );
+    assert_eq!(
+        t("x /*\r\n*/"),
+        r#"Document(Action(Text"x" Whitespace" " Boneyard(Marker"/*" LineBreak"\r\n" Marker"*/")))"#
+    );
+    assert_eq!(
+        t("[[n]]"),
+        r#"Document(Note(Marker"[[" Text"n" Marker"]]"))"#
+    );
+}
+
+/// OFF-2c: a hidden span right after the byte-order mark; the mark is the first token of the `Document`.
+#[test]
+fn off_2c_hidden_span_after_bom() {
+    let t = |s| dump(parse_checked(s).root());
+    assert_eq!(
+        t("\u{feff}[[n]]"),
+        r#"Document(Bom"\u{feff}" Note(Marker"[[" Text"n" Marker"]]"))"#
+    );
+    assert_eq!(
+        t("\u{feff}[[n]]x"),
+        r#"Document(Bom"\u{feff}" Action(Note(Marker"[[" Text"n" Marker"]]") Text"x"))"#
+    );
+}

@@ -36,8 +36,8 @@ pub(crate) enum LineShape {
     Section(usize),
     /// A single `=` that does not make a Page Break.
     Synopsis,
-    /// Three or more `=` and nothing else.
-    PageBreak,
+    /// Three or more `=` (the run length) and nothing else.
+    PageBreak(usize),
     /// No sigil or marker applies.
     Plain,
 }
@@ -61,7 +61,7 @@ pub(crate) fn shape(trimmed_start: &str) -> LineShape {
             let run = trimmed_start.chars().take_while(|&c| c == '=').count();
             let rest = &trimmed_start[run..];
             if run >= 3 && rest.trim_matches([' ', '\t']).is_empty() {
-                LineShape::PageBreak
+                LineShape::PageBreak(run)
             } else if run == 1 {
                 LineShape::Synopsis
             } else {
@@ -231,7 +231,7 @@ pub(crate) fn scene_number(text: &str) -> Option<(Range<usize>, bool)> {
     let open = inner.len().checked_sub(run + 1).filter(|_| run > 0)?;
     let spaced = |at: usize| {
         matches!(
-            body.as_bytes().get(..at).and_then(<[u8]>::last),
+            at.checked_sub(1).and_then(|i| body.as_bytes().get(i)),
             Some(b' ' | b'\t')
         )
     };
@@ -309,8 +309,8 @@ mod tests {
         assert_eq!(shape("##x"), LineShape::Section(2));
         assert_eq!(shape("="), LineShape::Synopsis);
         assert_eq!(shape("= = ="), LineShape::Synopsis);
-        assert_eq!(shape("==="), LineShape::PageBreak);
-        assert_eq!(shape("=== "), LineShape::PageBreak);
+        assert_eq!(shape("==="), LineShape::PageBreak(3));
+        assert_eq!(shape("=== "), LineShape::PageBreak(3));
         assert_eq!(shape("=="), LineShape::Plain);
         assert_eq!(shape("=== x"), LineShape::Plain);
         assert_eq!(shape("x"), LineShape::Plain);

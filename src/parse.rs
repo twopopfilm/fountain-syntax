@@ -75,7 +75,7 @@ fn is_action_text(shape: LineShape) -> bool {
 pub(crate) fn is_outline(shape: LineShape) -> bool {
     matches!(
         shape,
-        LineShape::Section(_) | LineShape::Synopsis | LineShape::PageBreak
+        LineShape::Section(_) | LineShape::Synopsis | LineShape::PageBreak(_)
     )
 }
 
@@ -91,8 +91,9 @@ fn is_significant(role: Role) -> bool {
 
 /// The nearest significant line before `i`; the start of the document counts as blank.
 pub(crate) fn prev_significant(roles: &[Role], i: usize) -> Role {
-    let before = roles[..i].iter().rev();
-    before
+    roles[..i]
+        .iter()
+        .rev()
         .copied()
         .find(|&r| is_significant(r))
         .unwrap_or(Role::Blank)
@@ -100,8 +101,8 @@ pub(crate) fn prev_significant(roles: &[Role], i: usize) -> Role {
 
 /// The nearest significant line after `i`; the end of the document counts as blank.
 pub(crate) fn next_significant(roles: &[Role], i: usize) -> Role {
-    let after = roles[i + 1..].iter();
-    after
+    roles[i + 1..]
+        .iter()
         .copied()
         .find(|&r| is_significant(r))
         .unwrap_or(Role::Blank)
@@ -323,12 +324,21 @@ fn close(
     out.extend((end..to).map(Item::Line));
 }
 
+/// The byte length of the leading spaces and tabs of `s`.
+fn lead_len(s: &str) -> usize {
+    s.len() - s.trim_start_matches([' ', '\t']).len()
+}
+
+/// The byte offset where `s` ends before its trailing spaces and tabs.
+fn text_end(s: &str) -> usize {
+    s.trim_end_matches([' ', '\t']).len()
+}
+
 /// The leading whitespace, an optional `mark` of `(kind, byte length)` right after it, the text up
 /// to the trailing whitespace, and the trailing whitespace. Empty parts are left out.
 fn text_parts(visible: &str, mark: Option<(TokenKind, usize)>) -> Vec<Part> {
-    let body = visible.trim_matches([' ', '\t']);
-    let lead = visible.len() - visible.trim_start_matches([' ', '\t']).len();
-    let trail = lead + body.len();
+    let lead = lead_len(visible);
+    let trail = text_end(visible).max(lead);
     let after = lead + mark.map_or(0, |(_, n)| n);
     let mut parts = vec![Part::Tok(TokenKind::Whitespace, 0..lead)];
     if let Some((kind, _)) = mark {
@@ -342,10 +352,10 @@ fn text_parts(visible: &str, mark: Option<(TokenKind, usize)>) -> Vec<Part> {
 
 /// `[ws] TitleKey(Text) [ws] Colon [ws] TitleValue(Text)? [ws]`: a title-page key line.
 fn key_parts(visible: &str) -> Vec<Part> {
-    let lead = visible.len() - visible.trim_start_matches([' ', '\t']).len();
+    let lead = lead_len(visible);
     let key = classify::key_line(&visible[lead..]).expect("the title pass read this key line");
     let (key, colon) = (lead + key.key.start..lead + key.key.end, lead + key.colon);
-    let end = visible.trim_end_matches([' ', '\t']).len();
+    let end = text_end(visible);
     let rest = &visible[colon + 1..end];
     let value = end - rest.trim_start_matches([' ', '\t']).len();
     let mut parts = vec![
@@ -383,8 +393,8 @@ fn value_parts(visible: &str) -> Vec<Part> {
 /// A marker of `n` bytes after the leading whitespace, then optional whitespace, text and trailing
 /// whitespace: the layout of a Section and a Synopsis.
 fn marked_parts(visible: &str, n: usize) -> Vec<Part> {
-    let lead = visible.len() - visible.trim_start_matches([' ', '\t']).len();
-    let trail = lead + visible.trim_matches([' ', '\t']).len();
+    let lead = lead_len(visible);
+    let trail = text_end(visible).max(lead);
     let after = lead + n;
     let rest = &visible[after..trail];
     let gap = after + rest.len() - rest.trim_start_matches([' ', '\t']).len();
@@ -402,8 +412,8 @@ fn marked_parts(visible: &str, n: usize) -> Vec<Part> {
 /// `>`, optional whitespace, text, optional whitespace and `<`, inside leading and trailing
 /// whitespace. Only the outermost marks are markers.
 fn centered_parts(visible: &str) -> Vec<Part> {
-    let lead = visible.len() - visible.trim_start_matches([' ', '\t']).len();
-    let trail = lead + visible.trim_matches([' ', '\t']).len();
+    let lead = lead_len(visible);
+    let trail = text_end(visible).max(lead);
     let inner = &visible[lead + 1..trail - 1];
     let text_start = lead + 1 + inner.len() - inner.trim_start_matches([' ', '\t']).len();
     let text_end = trail - 1 - (inner.len() - inner.trim_end_matches([' ', '\t']).len());
@@ -422,8 +432,8 @@ fn centered_parts(visible: &str) -> Vec<Part> {
 
 /// `[ws] Sigil"."? Text [ws] SceneNumber(Marker Text Marker)? [ws]`: the layout of a Scene Heading.
 fn heading_parts(visible: &str, forced: bool) -> Vec<Part> {
-    let lead = visible.len() - visible.trim_start_matches([' ', '\t']).len();
-    let end = visible.trim_end_matches([' ', '\t']).len();
+    let lead = lead_len(visible);
+    let end = text_end(visible);
     let text = lead + usize::from(forced);
     let number = classify::scene_number(&visible[..end]);
     let text_end = number.as_ref().map_or(end, |(r, _)| {
@@ -454,9 +464,9 @@ fn heading_parts(visible: &str, forced: bool) -> Vec<Part> {
 /// `[ws] Sigil"@"? CharacterName(Text) ([ws] Extension(Marker"(" Text? Marker")"))* [ws]
 /// Caret(Marker"^")? [ws]`: the layout of a Character cue line.
 fn cue_parts(visible: &str, forced: bool) -> Vec<Part> {
-    let lead = visible.len() - visible.trim_start_matches([' ', '\t']).len();
+    let lead = lead_len(visible);
     let at = lead + usize::from(forced);
-    let end = visible.trim_end_matches([' ', '\t']).len();
+    let end = text_end(visible);
     let cue = classify::cue(&visible[at..end], forced).expect("the framing pass read this cue");
     let shift = |r: &Range<usize>| at + r.start..at + r.end;
     let mut parts = vec![Part::Tok(TokenKind::Whitespace, 0..lead)];
@@ -523,9 +533,9 @@ fn parts(visible: &str, role: Role) -> Vec<Part> {
         LineShape::Centered => node(NodeKind::Centered, centered_parts(visible)),
         LineShape::Section(depth) => node(NodeKind::Section, marked_parts(visible, depth)),
         LineShape::Synopsis => node(NodeKind::Synopsis, marked_parts(visible, 1)),
-        LineShape::PageBreak => node(
+        LineShape::PageBreak(n) => node(
             NodeKind::PageBreak,
-            text_parts(visible, Some((TokenKind::Marker, visible.trim().len()))),
+            text_parts(visible, Some((TokenKind::Marker, n))),
         ),
     }
 }
