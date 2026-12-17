@@ -522,7 +522,7 @@ fn hash2_25_outline_between_a_would_be_pair_and_a_heading() {
     for mid in ["= s", "# s"] {
         let v = view(&format!("MARA\nhi\n\n{mid}\n\nINT. A\n\nOTTO ^\nyo\n"));
         assert_eq!(shape(&v.preamble.elements), ["dialogue"], "{mid:?}");
-        assert!(block(&v.preamble.elements[0]).items.len() == 1, "{mid:?}");
+        assert_eq!(block(&v.preamble.elements[0]).items.len(), 1, "{mid:?}");
         let a = &v.scenes[0];
         let want = if mid.starts_with('=') {
             (vec![], vec!["s".to_owned()])
@@ -547,10 +547,14 @@ fn hash2_25_pair_directly_before_a_heading_keeps_the_outline_line_inside() {
         let a = &v.scenes[0];
         assert_eq!(shape(&a.elements), ["action", "dual"], "{mid:?}");
         let d = dual(&a.elements[1]);
-        assert!(
-            matches!(d.left.items.last(), Some(DialogueItem::Interjection(_))),
-            "{mid:?}"
-        );
+        let last = interjection(d.left.items.last().expect("an interjection"));
+        let kind_ok = if mid.starts_with('=') {
+            matches!(last, Element::Synopsis(s) if s.text.plain() == "s")
+        } else {
+            matches!(last, Element::Section(s) if s.text.plain() == "s")
+        };
+        assert!(kind_ok, "{mid:?}: {last:?}");
+        assert!(a.synopses.is_empty() && a.sections.is_empty(), "{mid:?}");
         assert_eq!(a.span, Some(Span::new(0, 34)), "{mid:?}");
         let b = &v.scenes[1];
         assert!(b.synopses.is_empty() && b.sections.is_empty(), "{mid:?}");
