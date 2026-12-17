@@ -6,6 +6,7 @@ use fountain_syntax::{
     Action, Element, Lyrics, Note, NoteConvention, Run, Scene, Screenplay, Span, Text, TitleEntry,
     TitlePage, Transition, parse,
 };
+use std::time::Instant;
 
 fn view(src: &str) -> Screenplay {
     parse(src).screenplay()
@@ -665,6 +666,29 @@ fn screenplay_never_panics_on_short_input() {
     }
 }
 
+/// Time `screenplay()` alone on the `n` and `4n` sources (parsed outside the timer, best of 3 each) and
+/// require `t(4n) < 10 * t(n)`: linear is about 4x, quadratic about 16x.
+fn assert_linear(shape: &str, n: usize, make: impl Fn(usize) -> String) {
+    let best = |n: usize| {
+        let doc = parse(&make(n));
+        (0..3)
+            .map(|_| {
+                let t = Instant::now();
+                std::hint::black_box(doc.screenplay());
+                t.elapsed()
+            })
+            .min()
+            .unwrap()
+    };
+    let (small, big) = (best(n), best(4 * n));
+    eprintln!("{shape}: t({n}) = {small:?}, t({}) = {big:?}", 4 * n);
+    assert!(
+        big < 10 * small,
+        "{shape}: not linear: t({n}) = {small:?}, t({}) = {big:?}",
+        4 * n
+    );
+}
+
 #[test]
 fn screenplay_is_linear_on_long_runs() {
     let n = 50_000;
@@ -672,6 +696,9 @@ fn screenplay_is_linear_on_long_runs() {
     let v = view(&src);
     assert_eq!(v.scenes[0].sections.len(), n);
     assert_eq!(action(&v.scenes[0].elements[0]).interjections.len(), n);
+    assert_linear("sections and interjections", n / 5, |n| {
+        "# s\n\n".repeat(n) + "INT. A\n\n" + &"a\n# x\n".repeat(n) + "b\n"
+    });
 }
 
 /// The convention of a note with this text.

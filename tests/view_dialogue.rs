@@ -3,6 +3,7 @@
 use fountain_syntax::{
     DialogueBlock, DialogueItem, DualDialogue, Element, Run, Screenplay, Span, Text, parse,
 };
+use std::time::Instant;
 
 fn view(src: &str) -> Screenplay {
     parse(src).screenplay()
@@ -418,6 +419,29 @@ fn dialogue_view_never_panics_on_short_dialogue_input() {
     }
 }
 
+/// Time `screenplay()` alone on the `n` and `4n` sources (parsed outside the timer, best of 3 each) and
+/// require `t(4n) < 10 * t(n)`: linear is about 4x, quadratic about 16x.
+fn assert_linear(shape: &str, n: usize, make: impl Fn(usize) -> String) {
+    let best = |n: usize| {
+        let doc = parse(&make(n));
+        (0..3)
+            .map(|_| {
+                let t = Instant::now();
+                std::hint::black_box(doc.screenplay());
+                t.elapsed()
+            })
+            .min()
+            .unwrap()
+    };
+    let (small, big) = (best(n), best(4 * n));
+    eprintln!("{shape}: t({n}) = {small:?}, t({}) = {big:?}", 4 * n);
+    assert!(
+        big < 10 * small,
+        "{shape}: not linear: t({n}) = {small:?}, t({}) = {big:?}",
+        4 * n
+    );
+}
+
 #[test]
 fn caret_pairing_is_linear_on_long_runs() {
     let n = 20_000;
@@ -435,4 +459,14 @@ fn caret_pairing_is_linear_on_long_runs() {
     let src = "INT. A\n\nMARA\nhi\n\nINT. B\n\nOTTO ^\nyo\n\n".repeat(n);
     let v = view(&src);
     assert_eq!(v.scenes.len(), 2 * n);
+    let m = n / 4;
+    assert_linear("caret pairs", m, |n| {
+        "MARA\nhi\n\n".to_owned() + &"OTTO ^\nyo\n\n".repeat(n)
+    });
+    assert_linear("caret after many lines", m, |n| {
+        "MARA\nhi\n\n".to_owned() + &"# s\n\n".repeat(n) + "OTTO ^\nyo\n"
+    });
+    assert_linear("caret after headings", m, |n| {
+        "INT. A\n\nMARA\nhi\n\nINT. B\n\nOTTO ^\nyo\n\n".repeat(n)
+    });
 }
