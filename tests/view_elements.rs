@@ -3,8 +3,8 @@
 mod common;
 
 use fountain_syntax::{
-    Action, Element, Lyrics, Note, NoteConvention, Run, Scene, Screenplay, Span, Text, TitleEntry,
-    TitlePage, Transition, parse,
+    Action, DialogueBlock, DialogueItem, Element, Lyrics, Note, NoteConvention, Run, Scene,
+    Screenplay, Span, Text, TitleEntry, TitlePage, Transition, parse,
 };
 use std::time::Instant;
 
@@ -787,17 +787,38 @@ fn ext_notes_view_1_colour_marker_tag_none() {
     assert_eq!(n.conventions(), Some(tag("Check", "confirm tides")));
 }
 
-/// Every Note of the elements, whole-line and inline in an Action.
+/// The inline Notes of a Text.
+fn text_notes<'a>(text: &'a Text, out: &mut Vec<&'a Note>) {
+    out.extend(text.runs.iter().filter_map(|r| match r {
+        Run::Note(n) => Some(n),
+        _ => None,
+    }));
+}
+
+/// The Notes of a dialogue block: its lines, parentheticals and interjections.
+fn block_notes<'a>(block: &'a DialogueBlock, out: &mut Vec<&'a Note>) {
+    for item in &block.items {
+        match item {
+            DialogueItem::Line(t) | DialogueItem::Parenthetical(t) => text_notes(t, out),
+            DialogueItem::Interjection(e) => notes_of(std::slice::from_ref(&**e), out),
+        }
+    }
+}
+
+/// Every Note of the elements: whole-line, inline in an Action, and in dialogue (both halves of a
+/// dual pair).
 fn notes_of<'a>(elements: &'a [Element], out: &mut Vec<&'a Note>) {
     for e in elements {
         match e {
             Element::Note(n) => out.push(n),
             Element::Action(a) => {
-                out.extend(a.text.runs.iter().filter_map(|r| match r {
-                    Run::Note(n) => Some(n),
-                    _ => None,
-                }));
+                text_notes(&a.text, out);
                 notes_of(&a.interjections, out);
+            }
+            Element::Dialogue(d) => block_notes(d, out),
+            Element::DualDialogue(d) => {
+                block_notes(&d.left, out);
+                block_notes(&d.right, out);
             }
             _ => {}
         }
@@ -806,19 +827,26 @@ fn notes_of<'a>(elements: &'a [Element], out: &mut Vec<&'a Note>) {
 
 #[test]
 fn ext_notes_view_2_conventions_change_nothing() {
-    let src = "[[teal]]\n\nINT. A\n\nHe waits [[Check: tides]] and [[marker amber: fix]] and \
-               [[just a thought]].\n\n[[color teal]]\n\n[[]]\n";
+    let src = "[[teal]]\n\nINT. A [[Loc: set]]\n\nHe waits [[Check: tides]] and \
+               [[marker amber: fix]] and [[just a thought]].\n\n[[color teal]]\n\n[[]]\n\n\
+               BOB\n(softly [[paren note]])\nHello [[Fix: line]] there.\n\n\
+               ALICE\nHi [[left note]].\n\nCARA ^\nYo [[amber]].\n";
     let doc = parse(src);
     let before_view = doc.screenplay();
     let before_tree = common::dump(doc.root());
     let mut notes = Vec::new();
     notes_of(&before_view.preamble.elements, &mut notes);
     for sc in &before_view.scenes {
+        text_notes(&sc.heading.text, &mut notes);
         notes_of(&sc.elements, &mut notes);
     }
-    assert!(notes.len() >= 5, "{notes:?}");
+    // Listed from the source: the preamble `teal`; the heading `Loc: set`; in the Action `Check`,
+    // `marker amber` and `just a thought`; whole-line `color teal` and the empty one; in BOB's block
+    // the parenthetical and the line; ALICE (left) and CARA (right).
+    assert_eq!(notes.len(), 11, "{notes:?}");
+    // Colours `teal`, `color teal`, `amber`; tags `Loc`, `Check`, `Fix`; the marker.
     let found = notes.iter().filter(|n| n.conventions().is_some()).count();
-    assert!(found >= 3, "{found}");
+    assert_eq!(found, 7, "{found}");
     assert_eq!(doc.screenplay(), before_view);
     assert_eq!(common::dump(doc.root()), before_tree);
     assert_eq!(doc.source(), src);
@@ -844,4 +872,68 @@ fn conventions_never_panic_on_short_text() {
     let _ = conv("marke");
     let _ = conv(&"é".repeat(100_000));
     let _ = conv(&format!("marker {}:", "é ".repeat(50_000)));
+}
+
+#[test]
+fn ext_notes_view_1_edge_cases() {
+    // A word that merely starts with `marker` is not a marker, and its digit stops it being a colour.
+    assert_eq!(conv("marker12"), None);
+    assert_eq!(
+        conv("markers: x"),
+        Some(NoteConvention::Tag {
+            tag: s("markers"),
+            text: s("x")
+        })
+    );
+    assert_eq!(conv("color"), Some(NoteConvention::Colour(s("color"))));
+    // The tag is the word before the first colon; the rest keeps its colons.
+    assert_eq!(
+        conv("a: b: c"),
+        Some(NoteConvention::Tag {
+            tag: s("a"),
+            text: s("b: c")
+        })
+    );
+    assert_eq!(
+        conv("http://x"),
+        Some(NoteConvention::Tag {
+            tag: s("http"),
+            text: s("//x")
+        })
+    );
+    assert_eq!(
+        conv("Marker Amber: x"),
+        Some(NoteConvention::Marker {
+            colour: Some(s("Amber")),
+            text: s("x")
+        })
+    );
+    // Tabs and newlines count as whitespace.
+    assert_eq!(conv("color\tteal"), Some(NoteConvention::Colour(s("teal"))));
+    assert_eq!(
+        conv("marker\namber: fix"),
+        Some(NoteConvention::Marker {
+            colour: Some(s("amber")),
+            text: s("fix")
+        })
+    );
+    assert_eq!(
+        conv("Check:\tconfirm\ntides"),
+        Some(NoteConvention::Tag {
+            tag: s("Check"),
+            text: s("confirm\ntides")
+        })
+    );
+    assert_eq!(conv("teal\ngreen"), None);
+}
+
+/// `EXT-open-keys-2`: a key matches by `to_lowercase` (`TitleEntry::key_is` in `src/view.rs`), not by
+/// full case folding. This pins that, so that a change to it is a decision: `STRASSE` does not match
+/// `Straße`.
+#[test]
+fn ext_open_keys_2_title_keys_lowercase_not_full_case_folding() {
+    let p = title_page("Straße: x\n");
+    assert_eq!(p.get("STRASSE").count(), 0);
+    assert_eq!(p.get("straße").count(), 1);
+    assert_eq!(p.get("STRAßE").count(), 1);
 }
