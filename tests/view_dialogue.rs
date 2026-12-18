@@ -3,6 +3,7 @@
 use fountain_syntax::{
     DialogueBlock, DialogueItem, DualDialogue, Element, Run, Screenplay, Span, Text, parse,
 };
+use std::time::Instant;
 
 fn view(src: &str) -> Screenplay {
     parse(src).screenplay()
@@ -418,6 +419,29 @@ fn dialogue_view_never_panics_on_short_dialogue_input() {
     }
 }
 
+/// Time `screenplay()` alone on the `n` and `4n` sources (parsed outside the timer, best of 3 each) and
+/// require `t(4n) < 10 * t(n)`: linear is about 4x, quadratic about 16x.
+fn assert_linear(shape: &str, n: usize, make: impl Fn(usize) -> String) {
+    let best = |n: usize| {
+        let doc = parse(&make(n));
+        (0..3)
+            .map(|_| {
+                let t = Instant::now();
+                std::hint::black_box(doc.screenplay());
+                t.elapsed()
+            })
+            .min()
+            .unwrap()
+    };
+    let (small, big) = (best(n), best(4 * n));
+    eprintln!("{shape}: t({n}) = {small:?}, t({}) = {big:?}", 4 * n);
+    assert!(
+        big < 10 * small,
+        "{shape}: not linear: t({n}) = {small:?}, t({}) = {big:?}",
+        4 * n
+    );
+}
+
 #[test]
 fn caret_pairing_is_linear_on_long_runs() {
     let n = 20_000;
@@ -435,4 +459,105 @@ fn caret_pairing_is_linear_on_long_runs() {
     let src = "INT. A\n\nMARA\nhi\n\nINT. B\n\nOTTO ^\nyo\n\n".repeat(n);
     let v = view(&src);
     assert_eq!(v.scenes.len(), 2 * n);
+    let m = n / 4;
+    assert_linear("caret pairs", m, |n| {
+        "MARA\nhi\n\n".to_owned() + &"OTTO ^\nyo\n\n".repeat(n)
+    });
+    assert_linear("caret after many lines", m, |n| {
+        "MARA\nhi\n\n".to_owned() + &"# s\n\n".repeat(n) + "OTTO ^\nyo\n"
+    });
+    assert_linear("caret after headings", m, |n| {
+        "INT. A\n\nMARA\nhi\n\nINT. B\n\nOTTO ^\nyo\n\n".repeat(n)
+    });
+}
+
+#[test]
+fn off_11e_scene_span_ends_at_the_right_half_of_a_trailing_pair() {
+    let v = view("INT. A\n\nMARA\nhi\n\nOTTO ^\nyo\n");
+    assert_eq!(shape(&v.scenes[0].elements), ["dual"]);
+    assert_eq!(v.scenes[0].span, Some(Span::new(0, 26)));
+}
+
+#[test]
+fn off_11e_pair_with_crlf_and_lone_cr_endings() {
+    for (src, right_cue) in [
+        ("MARA\nhi\n\nOTTO ^\nyo", Span::new(9, 15)),
+        ("MARA\r\nhi\r\n\r\nOTTO ^\r\nyo", Span::new(12, 18)),
+        ("MARA\rhi\r\rOTTO ^\ryo", Span::new(9, 15)),
+    ] {
+        let els = pre(src);
+        assert_eq!(shape(&els), ["dual"], "{src:?}");
+        let d = dual(&els[0]);
+        assert_eq!(d.left.cue.name.plain(), "MARA", "{src:?}");
+        assert_eq!(d.right.cue.name.plain(), "OTTO", "{src:?}");
+        assert_eq!(items(&d.left), [line('L', "hi")], "{src:?}");
+        assert_eq!(items(&d.right), [line('L', "yo")], "{src:?}");
+        assert_eq!(d.left.cue.span, Some(Span::new(0, 4)), "{src:?}");
+        assert_eq!(d.right.cue.span, Some(right_cue), "{src:?}");
+    }
+}
+
+#[test]
+fn off_11e_outline_skipped_between_halves_is_an_interjection_not_scene_outline() {
+    for (mid, is_kind) in [
+        (
+            "= syn",
+            (|e: &Element| matches!(e, Element::Synopsis(_))) as fn(&Element) -> bool,
+        ),
+        ("# sec", |e: &Element| matches!(e, Element::Section(_))),
+    ] {
+        let v = view(&format!("INT. A\n\nMARA\nhi\n\n{mid}\n\nOTTO ^\nyo\n"));
+        let s = &v.scenes[0];
+        assert_eq!(shape(&s.elements), ["dual"], "{mid:?}");
+        let d = dual(&s.elements[0]);
+        assert_eq!(d.left.items.len(), 2, "{mid:?}");
+        assert!(is_kind(interjection(&d.left.items[1])), "{mid:?}");
+        assert!(s.synopses.is_empty() && s.sections.is_empty(), "{mid:?}");
+    }
+}
+
+#[test]
+fn hash2_25_outline_between_a_would_be_pair_and_a_heading() {
+    // The heading breaks the pair: the outline line goes to scene A, whose caret block is unpaired.
+    for mid in ["= s", "# s"] {
+        let v = view(&format!("MARA\nhi\n\n{mid}\n\nINT. A\n\nOTTO ^\nyo\n"));
+        assert_eq!(shape(&v.preamble.elements), ["dialogue"], "{mid:?}");
+        assert_eq!(block(&v.preamble.elements[0]).items.len(), 1, "{mid:?}");
+        let a = &v.scenes[0];
+        let want = if mid.starts_with('=') {
+            (vec![], vec!["s".to_owned()])
+        } else {
+            (vec!["s".to_owned()], vec![])
+        };
+        let got: (Vec<String>, Vec<String>) = (
+            a.sections.iter().map(|x| x.text.plain()).collect(),
+            a.synopses.iter().map(|x| x.text.plain()).collect(),
+        );
+        assert_eq!(got, want, "{mid:?}");
+        assert_eq!(shape(&a.elements), ["unpaired"], "{mid:?}");
+    }
+}
+
+#[test]
+fn hash2_25_pair_directly_before_a_heading_keeps_the_outline_line_inside() {
+    for mid in ["= s", "# s"] {
+        let v = view(&format!(
+            "INT. A\n\nx\n\nMARA\nhi\n\n{mid}\n\nOTTO ^\nyo\n\nINT. B\n"
+        ));
+        let a = &v.scenes[0];
+        assert_eq!(shape(&a.elements), ["action", "dual"], "{mid:?}");
+        let d = dual(&a.elements[1]);
+        let last = interjection(d.left.items.last().expect("an interjection"));
+        let kind_ok = if mid.starts_with('=') {
+            matches!(last, Element::Synopsis(s) if s.text.plain() == "s")
+        } else {
+            matches!(last, Element::Section(s) if s.text.plain() == "s")
+        };
+        assert!(kind_ok, "{mid:?}: {last:?}");
+        assert!(a.synopses.is_empty() && a.sections.is_empty(), "{mid:?}");
+        assert_eq!(a.span, Some(Span::new(0, 34)), "{mid:?}");
+        let b = &v.scenes[1];
+        assert!(b.synopses.is_empty() && b.sections.is_empty(), "{mid:?}");
+        assert_eq!(b.span, Some(Span::new(36, 42)), "{mid:?}");
+    }
 }
