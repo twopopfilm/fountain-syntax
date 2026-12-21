@@ -957,4 +957,7 @@ fn ext_open_keys_2_non_ascii_keys_keep_to_lowercase() {
     assert_eq!(title_page("ΤΊΤΛΟΣ: x\n").get("τίτλος").count(), 1);
     assert_eq!(title_page("\u{212A}EY: x\n").get("key").count(), 1);
     assert_eq!(title_page("TITLE: x\n").get("title").count(), 1);
+    // The query side: an ASCII entry key matched by a non-ASCII query (the Kelvin sign) must still
+    // take the `to_lowercase` path, so the fast path may not test the entry key alone.
+    assert_eq!(title_page("KEY: x\n").get("\u{212A}EY").count(), 1);
 }
