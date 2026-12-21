@@ -960,7 +960,7 @@ pub struct SceneNumber {
 
 /// The elements before the first scene heading, apart from the title page and apart from the Sections and Synopses
 /// directly before that heading (blank lines do not break the run, section 9), which belong to the first scene.
-pub struct Preamble { pub elements: Vec<Element> }
+pub struct Preamble { pub elements: Vec<Element> } // also Default: no elements
 
 #[non_exhaustive]
 pub enum Element {
@@ -1032,7 +1032,7 @@ pub enum NoteConvention {
 pub struct Boneyard { pub text: String, pub span: Option<Span> }
 
 /// Inline content: plain runs, emphasis, escapes and hidden spans.
-pub struct Text { pub span: Option<Span>, pub runs: Vec<Run> }
+pub struct Text { pub span: Option<Span>, pub runs: Vec<Run> } // also Default: no span, no runs
 
 pub enum Run {
     Plain(String),

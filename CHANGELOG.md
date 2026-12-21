@@ -12,6 +12,7 @@ release. 0.1.0 is the first release.
   cap; no behaviour changes.
 - `TitlePage::get` no longer ties the key's lifetime to the page's, and title-key lookup no longer allocates for
   ASCII keys; matching is unchanged.
+- `SPEC.md` §9 now says that `Preamble` and `Text` implement `Default` (empty); no API change.
 
 ## [0.1.1] - 2026-12-06
 
