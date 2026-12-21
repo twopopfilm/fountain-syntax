@@ -6,6 +6,11 @@ release. 0.1.0 is the first release.
 
 ## [Unreleased]
 
+### Changed
+
+- `SPEC.md` §4.11 and the `Run::Emphasis` docs now say that an unmatched opener keeps its slot under the 32-opener
+  cap; no behaviour changes.
+
 ## [0.1.1] - 2026-12-06
 
 ### Changed

@@ -480,7 +480,9 @@ pub enum Run {
     /// Plain text.
     Plain(String),
     /// Emphasised text, which may nest. At most 32 openers can wait for a closer on one line; a
-    /// further opener stays literal.
+    /// further opener stays literal. An opener that finds no closer keeps its slot until a closer
+    /// matches it or an earlier opener, so after 32 unmatched openers a later span of another kind
+    /// stays literal.
     Emphasis {
         /// True for bold.
         bold: bool,

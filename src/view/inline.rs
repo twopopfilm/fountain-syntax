@@ -38,7 +38,9 @@ pub(crate) enum Piece<'a> {
 
 /// The most emphasis spans that can be open at once on one line. An opener seen while this many
 /// are open stays literal. It bounds the nesting depth of the result (so building and dropping
-/// it cannot overflow the stack) and the work of matching a closer.
+/// it cannot overflow the stack) and the work of matching a closer. An opener that finds no closer
+/// keeps its slot until a closer matches it or an earlier opener, so after 32 unmatched openers a
+/// later span of another kind stays literal.
 const MAX_EMPHASIS_DEPTH: usize = 32;
 
 /// Which spaces and tabs [`text`] drops.
@@ -137,15 +139,18 @@ fn split_lines<'a>(pieces: impl IntoIterator<Item = Piece<'a>>) -> Vec<Line<'a>>
 impl Line<'_> {
     /// Drop spaces and tabs from the start, up to the first hidden atom.
     fn trim_start(&mut self) {
-        while let Some(Item::Text(t, start)) = self.items.first_mut() {
+        let mut emptied = 0;
+        for item in &mut self.items {
+            let Item::Text(t, start) = item else { break };
             let trimmed = t.trim_start_matches([' ', '\t']);
             *start += t.len() - trimmed.len();
             *t = trimmed;
             if !t.is_empty() {
                 break;
             }
-            self.items.remove(0);
+            emptied += 1;
         }
+        self.items.drain(..emptied);
     }
 
     /// Drop spaces and tabs from the end, back to the last hidden atom.
@@ -771,6 +776,36 @@ mod tests {
         let plain = text([vis(&src)], Trim::Both).plain();
         assert_eq!(plain.matches('*').count(), 2);
         assert_eq!(plain.len(), src.trim().len() - 2 * n);
+    }
+
+    #[test]
+    fn off_14_unmatched_openers_hold_their_slots() {
+        let n = MAX_EMPHASIS_DEPTH;
+        // 32 openers that never close fill the cap, so the later `*b*` stays literal.
+        let src = "_a ".repeat(n) + "*b*";
+        assert_eq!(runs(&src), [plain(&src)]);
+        // With 31 there is one slot left, and `*b*` is italic.
+        let src = "_a ".repeat(n - 1) + "*b*";
+        let t = text([vis(&src)], Trim::Both);
+        assert!(t.runs.contains(&italic(vec![plain("b")])));
+        assert_eq!(depth(&t.runs), 1);
+    }
+
+    #[test]
+    fn trim_both_drops_many_empty_leading_pieces() {
+        let spaces = vec![" "; 1000];
+        let lead = || spaces.iter().enumerate().map(|(i, s)| vis_at(s, i));
+        let t = text(lead().chain([vis_at(" x", 1000)]), Trim::Both);
+        assert_eq!(t.runs, [plain("x")]);
+        assert_eq!(t.span, Some(Span::new(1001, 1002)));
+        // A Note after the whitespace pieces stops the trim.
+        let n = note("n", Span::new(1000, 1005));
+        let t = text(
+            lead().chain([Piece::Note(n.clone()), vis_at(" x", 1005)]),
+            Trim::Both,
+        );
+        assert_eq!(t.runs, [Run::Note(n), plain(" x")]);
+        assert_eq!(t.span, Some(Span::new(1000, 1007)));
     }
 
     #[test]
