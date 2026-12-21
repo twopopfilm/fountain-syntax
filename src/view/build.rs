@@ -590,8 +590,8 @@ fn pair(items: Vec<Item>) -> Vec<Item> {
 }
 
 /// Pair the block at `out[i]` with `right`, moving the lines after it into its items. The result
-/// is the pair; if `out[i]` is not a Dialogue block (it always is), `out` is left as it was and
-/// the result is `right` alone.
+/// is the pair. `pair` guarantees that `out[i]` is a Dialogue block, which a debug build asserts.
+/// In a release build, if it were not, `out` is left as it was and the result is `right` alone.
 fn join(out: &mut Vec<Item>, i: usize, mut right: DialogueBlock, span: Span) -> Item {
     debug_assert!(
         matches!(
