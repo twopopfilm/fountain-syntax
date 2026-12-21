@@ -56,7 +56,8 @@ pub struct TitleEntry {
 
 impl TitlePage {
     /// Every entry whose key equals `key`, ignoring Unicode case, in source order.
-    pub fn get<'a>(&'a self, key: &'a str) -> impl Iterator<Item = &'a TitleEntry> + 'a {
+    /// Plain ASCII keys are compared without allocating.
+    pub fn get<'a>(&'a self, key: &str) -> impl Iterator<Item = &'a TitleEntry> {
         self.entries.iter().filter(move |e| e.key_is(key))
     }
 
@@ -115,6 +116,12 @@ impl TitlePage {
 
 impl TitleEntry {
     fn key_is(&self, key: &str) -> bool {
+        // Both sides must be ASCII: a non-ASCII key can lowercase to ASCII (the Kelvin sign U+212A).
+        if let [Run::Plain(k)] = self.key.runs.as_slice() {
+            if k.is_ascii() && key.is_ascii() {
+                return k.eq_ignore_ascii_case(key);
+            }
+        }
         self.key.plain().to_lowercase() == key.to_lowercase()
     }
 }

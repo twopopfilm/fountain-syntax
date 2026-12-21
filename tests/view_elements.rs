@@ -937,3 +937,24 @@ fn ext_open_keys_2_title_keys_lowercase_not_full_case_folding() {
     assert_eq!(p.get("straße").count(), 1);
     assert_eq!(p.get("STRAßE").count(), 1);
 }
+
+/// `EXT-open-keys-2`: the entries `get` returns do not borrow the key it was given.
+#[test]
+fn ext_open_keys_2_key_outlives_query() {
+    let p = title_page("Title: x\n");
+    let e = {
+        let k = String::from("title");
+        p.get(&k).next()
+    };
+    assert_eq!(e.expect("an entry").values[0].plain(), "x");
+}
+
+/// `EXT-open-keys-2`: non-ASCII keys still match by `to_lowercase`, so the ASCII fast path of
+/// `TitleEntry::key_is` changes nothing: a word-final Σ lowercases to ς, and the Kelvin sign
+/// (U+212A) lowercases to ASCII `k`.
+#[test]
+fn ext_open_keys_2_non_ascii_keys_keep_to_lowercase() {
+    assert_eq!(title_page("ΤΊΤΛΟΣ: x\n").get("τίτλος").count(), 1);
+    assert_eq!(title_page("\u{212A}EY: x\n").get("key").count(), 1);
+    assert_eq!(title_page("TITLE: x\n").get("title").count(), 1);
+}

@@ -10,6 +10,8 @@ release. 0.1.0 is the first release.
 
 - `SPEC.md` §4.11 and the `Run::Emphasis` docs now say that an unmatched opener keeps its slot under the 32-opener
   cap; no behaviour changes.
+- `TitlePage::get` no longer ties the key's lifetime to the page's, and title-key lookup no longer allocates for
+  ASCII keys; matching is unchanged.
 
 ## [0.1.1] - 2026-12-06
 
