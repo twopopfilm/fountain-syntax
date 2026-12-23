@@ -289,8 +289,9 @@ leading whitespace, and only that one character is a sigil (`OFF-22`).
 
 - **Recognition.** An inline layer over the visible text of any element, in the view only. `*` is italics, `**` bold,
   `***` bold italics, `_` underline. Spans nest and never cross a line break (`OFF-14`). At most 32 openers can wait
-  for a closer on one line; a further opener stays literal. Emphasis never affects which element a line is: a line that
-  starts with `**` is not a heading, whatever follows.
+  for a closer on one line; a further opener stays literal. An opener that finds no closer keeps its slot until a
+  closer matches it or an earlier opener, so after 32 unmatched openers a later span of another kind stays literal.
+  Emphasis never affects which element a line is: a line that starts with `**` is not a heading, whatever follows.
 - **Escape.** A backslash before `*` or `_` makes it literal; the view drops the backslash.
 - **Tests.** `EL-emphasis-1` (each style and nesting), `EL-emphasis-2` (escapes and unmatched marks stay literal).
 
@@ -959,7 +960,7 @@ pub struct SceneNumber {
 
 /// The elements before the first scene heading, apart from the title page and apart from the Sections and Synopses
 /// directly before that heading (blank lines do not break the run, section 9), which belong to the first scene.
-pub struct Preamble { pub elements: Vec<Element> }
+pub struct Preamble { pub elements: Vec<Element> } // also Default: no elements
 
 #[non_exhaustive]
 pub enum Element {
@@ -1031,7 +1032,7 @@ pub enum NoteConvention {
 pub struct Boneyard { pub text: String, pub span: Option<Span> }
 
 /// Inline content: plain runs, emphasis, escapes and hidden spans.
-pub struct Text { pub span: Option<Span>, pub runs: Vec<Run> }
+pub struct Text { pub span: Option<Span>, pub runs: Vec<Run> } // also Default: no span, no runs
 
 pub enum Run {
     Plain(String),

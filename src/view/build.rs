@@ -590,9 +590,25 @@ fn pair(items: Vec<Item>) -> Vec<Item> {
 }
 
 /// Pair the block at `out[i]` with `right`, moving the lines after it into its items. The result
-/// is the pair; if `out[i]` is not a Dialogue block (it always is), `out` is left as it was and
-/// the result is `right` alone.
+/// is the pair. `pair` guarantees that `out[i]` is a Dialogue block, which a debug build asserts.
+/// In a release build, if it were not, `out` is left as it was and the result is `right` alone.
 fn join(out: &mut Vec<Item>, i: usize, mut right: DialogueBlock, span: Span) -> Item {
+    debug_assert!(
+        matches!(
+            out.get(i),
+            Some(Item {
+                block: Block::Element(Element::Dialogue(_)),
+                ..
+            })
+        ),
+        "`pair` sets `partner` to the index of a Dialogue it just pushed"
+    );
+    debug_assert!(
+        out.iter()
+            .skip(i + 1)
+            .all(|s| matches!(s.block, Block::Element(_))),
+        "`pair` clears `partner` at a heading, so only elements follow the partner"
+    );
     let skipped = out.split_off((i + 1).min(out.len()));
     match out.pop() {
         Some(Item {
@@ -604,6 +620,7 @@ fn join(out: &mut Vec<Item>, i: usize, mut right: DialogueBlock, span: Span) -> 
             left.items
                 .extend(skipped.into_iter().filter_map(|s| match s.block {
                     Block::Element(e) => Some(DialogueItem::Interjection(Box::new(e))),
+                    // Release-mode guard: `pair` clears `partner` at a heading, so none follows.
                     Block::Heading(..) => None,
                 }));
             Item {
@@ -611,6 +628,7 @@ fn join(out: &mut Vec<Item>, i: usize, mut right: DialogueBlock, span: Span) -> 
                 span: Span::new(left_span.start, span.end),
             }
         }
+        // Release-mode guard: `pair` only passes the index of a Dialogue it pushed.
         other => {
             out.extend(other);
             out.extend(skipped);
