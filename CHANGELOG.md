@@ -13,6 +13,8 @@ release. 0.1.0 is the first release.
 - `TitlePage::get` no longer ties the key's lifetime to the page's, and title-key lookup no longer allocates for
   ASCII keys; matching is unchanged.
 - `SPEC.md` §9 now says that `Preamble` and `Text` implement `Default` (empty); no API change.
+- `ParseDigestError` names an unknown scheme prefix only when it is at most 16 bytes long; a longer one gets the
+  length or digit message. The accepted digest forms are unchanged.
 
 ## [0.1.1] - 2026-12-06
 

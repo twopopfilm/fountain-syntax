@@ -78,6 +78,32 @@ fn hash2_38_parse_error_messages() {
 }
 
 #[test]
+fn hash2_38_parse_error_names_only_a_short_prefix() {
+    let message = |text: &str| text.parse::<Digest>().unwrap_err().to_string();
+    let unknown = |prefix: &str| format!("not a digest: unknown scheme prefix {prefix}");
+    let length = "not a digest: expected 64 hexadecimal digits".to_string();
+    let digit = "not a digest: expected lowercase hexadecimal digits".to_string();
+
+    // A prefix is named only when it is at most 16 bytes long, colon included.
+    for (text, expected) in [
+        (":abc".to_string(), unknown(r#"":""#)),
+        ("é:abc".to_string(), unknown(r#""é:""#)),
+        ("\u{1b}:abc".to_string(), unknown(r#""\u{1b}:""#)),
+        (
+            format!("{}:", "x".repeat(15)),
+            unknown(r#""xxxxxxxxxxxxxxx:""#),
+        ),
+        (format!("{}:", "x".repeat(16)), length.clone()),
+        (format!("{HEX}:"), length.clone()),
+        (format!("{}:", "é".repeat(10_000)), length.clone()),
+        (format!("fs2:fs2:{HEX}"), length),
+        (format!("{}:", &HEX[..63]), digit),
+    ] {
+        assert_eq!(message(&text), expected, "{text}");
+    }
+}
+
+#[test]
 fn hash2_39_scheme_numbers() {
     assert_eq!(HASH_SCHEME_CURRENT, 2);
     assert_eq!(HashScheme::V2.number(), HASH_SCHEME_CURRENT);
