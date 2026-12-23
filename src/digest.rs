@@ -84,7 +84,8 @@ impl FromStr for Digest {
             None => (HashScheme::V1, text),
         };
         // A hex digit is never `:`, so a colon here is a scheme prefix other than `fs2:`.
-        if let (HashScheme::V1, Some(colon)) = (scheme, hex.find(':')) {
+        // Only a prefix of at most 16 bytes, colon included, is named, so that the error stays a short sentence.
+        if let (HashScheme::V1, Some(colon @ ..16)) = (scheme, hex.find(':')) {
             return Err(ParseDigestError {
                 reason: format!("unknown scheme prefix {:?}", &hex[..=colon]),
             });
