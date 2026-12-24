@@ -15,7 +15,7 @@ release. 0.1.0 is the first release.
 - `SPEC.md` §9 now says that `Preamble` and `Text` implement `Default` (empty); no API change.
 - `ParseDigestError` names an unknown scheme prefix only when it is at most 16 bytes long, including the `:`; a
   longer one gets the length or digit message. The accepted digest forms are unchanged.
-- `SPEC.md` 10.3 and the `canonical` docs now say that underlined emphasis loses its italic as well as its bold, and
+- `SPEC.md` §10.3 and the `canonical` docs now say that underlined emphasis loses its italic as well as its bold, and
   that emphasis with no flag set re-parses as italic; no behaviour changes.
 
 ## [0.1.1] - 2026-12-06
