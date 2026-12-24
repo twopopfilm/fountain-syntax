@@ -26,6 +26,17 @@ use crate::{
 /// - a Plain run whose `*` or `_` would pair, or that ends in `\` before an `Escaped`, or that
 ///   holds `[[` or `/*`;
 /// - adjacent emphasis spans (`*a**b*`);
+/// - emphasis whose content starts or ends with emphasis written with the same character (`*` or
+///   `_`), since the marks run together: italic directly inside italic is written `**x**` and
+///   re-parses as bold, italic directly inside bold is written `***x***` and re-parses as one bold
+///   and italic span, and underline directly inside underline is written `__x__` and re-parses as
+///   plain text;
+/// - emphasis nested in emphasis of the same style with no whitespace before its opening mark:
+///   italic `b` inside italic is written `*a*b*c*` and re-parses as two italic spans;
+/// - emphasis whose content starts or ends with whitespace (`* x *`) or holds a line break: its own
+///   marks never pair with each other, so alone it re-parses as plain text;
+/// - underline with an alphanumeric on both sides of either mark (`a_x_b`): its own marks never
+///   pair with each other, so alone it re-parses as plain text;
 /// - `]]` in a Note or `*/` in a Boneyard;
 /// - an Action with interjections but only one line;
 /// - a Dialogue line that reads as a Parenthetical or starts with `!`, `@x`, `.x`, `>`, `~`, `#`,
