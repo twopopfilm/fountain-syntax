@@ -21,9 +21,10 @@ impl Document {
     /// and the Synopses directly after it; blank lines do not break either run. What comes before
     /// the first heading, apart from those, is the [`Preamble`]. A Dialogue block whose cue has a
     /// caret joins the Dialogue block before it as a [`DualDialogue`](super::DualDialogue), when
-    /// only Sections, Synopses, Page Breaks, Notes and Boneyards come between them; those lines
-    /// end the left block's items. Otherwise it stays a block with `unpaired_caret` set. Sigils
-    /// and structural marks are left out of every [`Text`]. Notes and Boneyard are kept: as
+    /// that block is not already a right half and only Sections, Synopses, Page Breaks, Notes and
+    /// Boneyards come between them; those lines end the left block's items. Otherwise it stays a
+    /// block with `unpaired_caret` set, unless the next caret block takes it as its left half.
+    /// Sigils and structural marks are left out of every [`Text`]. Notes and Boneyard are kept: as
     /// elements when they stand alone, and as runs of the text they sit in otherwise. The Notes and
     /// Boneyards of a Page Break line (`=== [[n]]`, `/* x */===`) become Note and Boneyard
     /// elements right after the Page Break, in source order (as interjections inside an Action or

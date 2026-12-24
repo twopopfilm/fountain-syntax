@@ -260,7 +260,8 @@ leading whitespace, and only that one character is a sigil (`OFF-22`).
 ### 4.7 Dual Dialogue
 
 - **Recognition.** A cue whose last non-whitespace character is `^`, directly after a Dialogue block (invisible and
-  transparent lines between them are skipped, `OFF-11e`), pairs the two blocks (`OFF-11`).
+  transparent lines between them are skipped, `OFF-11e`), pairs the two blocks (`OFF-11`), unless that block is
+  already a right half (`OFF-11d`).
 - **View.** `DualDialogue { left, right }`. The tree keeps the caret as a token of the second cue.
 - **Tests.** `EL-dual-1` (a pair), `EL-dual-2` (the caret is kept in the tree and left out of the view's name).
 
