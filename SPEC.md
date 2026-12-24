@@ -2031,8 +2031,9 @@ maintainer on 2026-11-05.
     Dialogue block or Action paragraph interrupted by a Section, Synopsis or Lyrics line. Only the F4 parity tests
     (`HASH1-22`) settle those, and the merging of consecutive Dialogue lines was read from the parser's default
     settings, not from a run of every shape. Scheme 2 does not depend on it.
-11. **Details of scheme 2 chosen by the writer, for review.** They are rules now, and changing one needs a new scheme
-    number (11, design rule 6): the `dual` flag is true for both cues of a pair and false for an unpaired caret; empty
-    `~` lines are dropped from a Lyrics list but an empty extension group `()` is kept; the stray lines of a title page
-    are not hashed; the heading has no tag and is the first field of the scene hash; `Element::hashes` returns a list;
-    and the source hashes of a scene and a screenplay take the `Document`, because the view holds no source text.
+11. **Details of scheme 2 chosen by the writer, for review.** They are rules now, and a change to one that alters a
+    digest needs a new scheme number (11, design rule 6): the `dual` flag is true for both cues of a pair and false for
+    an unpaired caret; empty `~` lines are dropped from a Lyrics list but an empty extension group `()` is kept; the
+    stray lines of a title page are not hashed; the heading has no tag and is the first field of the scene hash;
+    `Element::hashes` returns a list; and the source hashes of a scene and a screenplay take the `Document`, because the
+    view holds no source text.
