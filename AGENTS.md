@@ -57,17 +57,17 @@ beyond the maintainer's name.
   3. Work test-first, commit, push, and open the PR.
   4. After the merge: on `main`, run `git pull --ff-only` first, then `wt remove <branch>`.
 - **The project board** is org project #2, "Twopop", which holds the issues of every Twopop
-  repository. Its field and option IDs and the `gh` commands are listed in Twopop Studio's `AGENTS.md`, "The project
-  board". Board order is the work order.
+  repository. Its field and option IDs and the `gh` commands are listed in Twopop Studio's
+  `docs/agents/board.md`, "The loop and the board". Board order is the work order.
 - **Land changes through PRs:** `gh pr create` with a bare `Closes #N` as the first line of the body, squash-merged.
   Merging is the maintainer's call unless they ask you to merge. Publishing to crates.io also needs the maintainer's
   OK: that is the approval of the `crates-io` environment (see the Release rule).
 
 ## Issue conventions
 
-The standard for issues, milestones and board fields is Twopop Studio's `AGENTS.md`, "Issue conventions" (milestones,
-scheduling, the Size definitions, native dependencies, tracking issues, the label table). This section copies none of
-it and states only what is local to this repository:
+The standard for issues, milestones and board fields is Twopop Studio's `docs/agents/board.md`, "Issue conventions"
+(milestones, scheduling, the Size definitions, native dependencies, tracking issues, the label table). This section
+copies none of it and states only what is local to this repository:
 
 - The milestone prefix is `F`; `docs/brief.md` lists the milestones.
 - Track is `Fountain`.
