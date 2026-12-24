@@ -19,6 +19,8 @@ release. 0.1.0 is the first release.
   that emphasis with no flag set re-parses as italic; no behaviour changes.
 - `SPEC.md` row `OFF-11d` now says that a caret block after a right half can be the left half of the next pair, and
   §4.7 and the `Document::screenplay` docs now say that it cannot join the pair before it; no behaviour changes.
+- `SPEC.md` §8 and §13 no longer describe 0.1 as unreleased: the names in §8 are fixed for 0.1, and changing a
+  scheme 2 detail listed in §13 item 11 needs a new scheme number; no ruling or behaviour changes.
 
 ## [0.1.1] - 2026-12-06
 

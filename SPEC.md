@@ -745,8 +745,7 @@ The six candidates listed in issue #9 are covered as follows.
 
 ## 8. Syntax tree API sketch
 
-A sketch of signatures only, so that F2 to F4 can build against one shape. Names may change in review; the properties
-below may not.
+The main signatures the crate exports. Names are fixed for 0.1; the properties below may not change.
 
 ### 8.1 Entry point and crate features
 
@@ -1994,8 +1993,8 @@ The record of the differences from `screenplay-tools` on this corpus is `docs/co
 
 ## 13. Open items
 
-Things the research could not settle, or that needed the maintainer's decision. Nothing here blocks F2. Items 1 to 4
-and 7 were resolved by the maintainer on 2026-11-05.
+Things the research could not settle, or that needed the maintainer's decision. Items 1 to 4 and 7 were resolved by the
+maintainer on 2026-11-05.
 
 1. **Hash schemes.** *Resolved by the maintainer on 2026-11-05:* hash scheme 2 is the default and the recommended
    scheme, and scheme 1 (the importer's rule) is retained, frozen, for compatibility. The instruction was to apply best
@@ -2032,8 +2031,8 @@ and 7 were resolved by the maintainer on 2026-11-05.
     Dialogue block or Action paragraph interrupted by a Section, Synopsis or Lyrics line. Only the F4 parity tests
     (`HASH1-22`) settle those, and the merging of consecutive Dialogue lines was read from the parser's default
     settings, not from a run of every shape. Scheme 2 does not depend on it.
-11. **Details of scheme 2 chosen by the writer, for review.** They are rules now, and each is easy to change before F2:
-    the `dual` flag is true for both cues of a pair and false for an unpaired caret; empty `~` lines are dropped from a
-    Lyrics list but an empty extension group `()` is kept; the stray lines of a title page are not hashed; the heading
-    has no tag and is the first field of the scene hash; `Element::hashes` returns a list; and the source hashes of a
-    scene and a screenplay take the `Document`, because the view holds no source text.
+11. **Details of scheme 2 chosen by the writer, for review.** They are rules now, and changing one needs a new scheme
+    number (11, design rule 6): the `dual` flag is true for both cues of a pair and false for an unpaired caret; empty
+    `~` lines are dropped from a Lyrics list but an empty extension group `()` is kept; the stray lines of a title page
+    are not hashed; the heading has no tag and is the first field of the scene hash; `Element::hashes` returns a list;
+    and the source hashes of a scene and a screenplay take the `Document`, because the view holds no source text.
