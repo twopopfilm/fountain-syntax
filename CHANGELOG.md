@@ -17,6 +17,8 @@ release. 0.1.0 is the first release.
   longer one gets the length or digit message. The accepted digest forms are unchanged.
 - `SPEC.md` §10.3 and the `canonical` docs now say that underlined emphasis loses its italic as well as its bold, and
   that emphasis with no flag set re-parses as italic; no behaviour changes.
+- `SPEC.md` row `OFF-11d` now says that a caret block after a right half can be the left half of the next pair, and
+  §4.7 and the `Document::screenplay` docs now say that it cannot join the pair before it; no behaviour changes.
 
 ## [0.1.1] - 2026-12-06
 

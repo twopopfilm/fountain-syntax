@@ -260,7 +260,8 @@ leading whitespace, and only that one character is a sigil (`OFF-22`).
 ### 4.7 Dual Dialogue
 
 - **Recognition.** A cue whose last non-whitespace character is `^`, directly after a Dialogue block (invisible and
-  transparent lines between them are skipped, `OFF-11e`), pairs the two blocks (`OFF-11`).
+  transparent lines between them are skipped, `OFF-11e`), pairs the two blocks (`OFF-11`), unless that block is
+  already a right half (`OFF-11d`).
 - **View.** `DualDialogue { left, right }`. The tree keeps the caret as a token of the second cue.
 - **Tests.** `EL-dual-1` (a pair), `EL-dual-2` (the caret is kept in the tree and left out of the view's name).
 
@@ -517,7 +518,7 @@ or heading text. Braces, endnotes and similar markup are kept as opaque text.
 | OFF-11a | A caret cue with no preceding dialogue block. | An ordinary Dialogue block. The caret stays in the tree and the view marks it unpaired. **Tie-breaker rejected**: turning the whole block into Action would reclassify the speaker's lines as Action and drop a character from every scene summary, and the text is kept either way. | B | P2, P3 | Does not cover. Matches B: the first `OTTO ^` is flagged dual with no partner. Legacy: a caret cue before the third element is an ordinary cue with the caret in its text (Reading A). | `lone-caret` |
 | OFF-11b | Zero spaces before the caret (`OTTO^`). | Allowed. | C | P1 | Agrees: a dual cue (confirmed). | none |
 | OFF-11c | The caret and an extension. | The caret must be the last non-whitespace character, so `MARA (V.O.) ^` is dual. `NAME ^ (V.O.)` is not: the caret is then part of the name text. The same applies to a forced cue: `@NAME ^` is dual, `@NAME ^ (V.O.)` is not. | n/a | P1, P3 | `MARA (V.O.) ^` is a dual cue. Contradicts for a forced cue: the `@` is handled before the caret, so `@NAME ^` keeps its caret and is not dual. screenplay-tools writes the caret before the extension (extensions.md). | `caret-not-last` |
-| OFF-11d | A third caret block in a row. | Pairs are exactly two blocks. A caret block that follows one already used as a right half is unpaired. | D | P2, P3 | Matches D as "chains onto the block before it": the nearest earlier cue is flagged again, with no count of pairs. | `lone-caret` |
+| OFF-11d | A third caret block in a row. | Pairs are exactly two blocks. A caret block that follows one already used as a right half does not join that pair: it is unpaired, unless the next caret block takes it as its left half (`MARA`, `OTTO ^`, `NELL ^`, `IVAN ^` gives two pairs). | D | P2, P3 | Matches D as "chains onto the block before it": the nearest earlier cue is flagged again, with no count of pairs. | `lone-caret` |
 | OFF-11e | What is the partner? | The Dialogue block directly before it, skipping invisible and transparent lines, not itself a right half. Anything else between (Action, a heading) breaks the pairing. | n/a | P2 | The walk back has no distance limit and can reach a cue several scenes earlier. | none |
 
 #### OFF-12: Parenthetical shape
