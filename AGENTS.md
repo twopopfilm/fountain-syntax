@@ -72,8 +72,8 @@ it and states only what is local to this repository:
 - The milestone prefix is `F`; `docs/brief.md` lists the milestones.
 - Track is `Fountain`.
 - A Backlog issue has no milestone and no parent.
-- F6 – Hardening's tracking issue is #141 (#103 and the other F tracking issues are closed), so promoting an issue to
-  Todo outside F6 needs a tracking issue that the maintainer opens or chooses.
+- Before promoting an issue to Todo, attach it to an open tracking issue of its F milestone; if there is none, the
+  maintainer opens or chooses one.
 
 ## Develop
 
