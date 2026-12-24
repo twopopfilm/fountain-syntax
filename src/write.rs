@@ -48,8 +48,9 @@ use crate::{
 ///   is not stable;
 /// - an empty or split `Plain` run (`Run::Plain("")`, or two adjacent `Plain` runs): the parser
 ///   merges and drops them, so the view differs; empty text is `runs: []`;
-/// - emphasis with both `bold` and `underline`, which is written `_x_` and loses the bold; a
-///   `Section` with `depth: 0`, for which no `#` is written;
+/// - emphasis with `underline` and also `bold` or `italic`, which is written `_x_` and loses the
+///   bold and the italic; emphasis with none of the three, which is written `*x*` and re-parses
+///   as italic; a `Section` with `depth: 0`, for which no `#` is written;
 /// - an Interjection that has no one-line form, and any `Element` variant this version does not
 ///   know (the enum is `#[non_exhaustive]`): they are left out of the output without notice.
 ///

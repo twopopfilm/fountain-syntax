@@ -364,19 +364,19 @@ fn push_str(runs: &mut Vec<Run>, s: &str) {
 /// The as-typed text: marks and escapes as written, Notes and Boneyards deleted (`SPEC.md` 11.3, 11.7).
 pub(crate) fn typed(text: &Text) -> String {
     let mut out = String::new();
-    push_typed(&text.runs, false, &mut out);
+    write_runs(&text.runs, false, &mut out);
     out
 }
 
 /// The text as Fountain: like [`typed`], but Notes (`[[..]]`) and Boneyards (`/*..*/`) are written back.
 pub(crate) fn fountain(text: &Text) -> String {
     let mut out = String::new();
-    push_typed(&text.runs, true, &mut out);
+    write_runs(&text.runs, true, &mut out);
     out
 }
 
 /// Append `runs` as written; `hidden` keeps Notes and Boneyards instead of dropping them.
-fn push_typed(runs: &[Run], hidden: bool, out: &mut String) {
+fn write_runs(runs: &[Run], hidden: bool, out: &mut String) {
     for run in runs {
         match run {
             Run::Plain(s) => out.push_str(s),
@@ -394,7 +394,7 @@ fn push_typed(runs: &[Run], hidden: bool, out: &mut String) {
                     _ => "*",
                 };
                 out.push_str(mark);
-                push_typed(runs, hidden, out);
+                write_runs(runs, hidden, out);
                 out.push_str(mark);
             }
             Run::Escaped(c) => {
