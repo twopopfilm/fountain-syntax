@@ -21,6 +21,8 @@ release. 0.1.0 is the first release.
   §4.7 and the `Document::screenplay` docs now say that it cannot join the pair before it; no behaviour changes.
 - `SPEC.md` §8 and §13 drop wording from before 0.1 shipped: the names in §8 are fixed for 0.1, and a change to a §13
   item 11 detail that alters a digest needs a new scheme number; no ruling or behaviour changes.
+- `SPEC.md` §10.3 and the `canonical` docs now name the nested and literal emphasis shapes that don't round-trip, and
+  limit "adjacent emphasis spans" to spans written with the same character; no behaviour changes.
 
 ## [0.1.1] - 2026-12-06
 
