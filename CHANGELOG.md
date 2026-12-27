@@ -25,6 +25,8 @@ release. 0.1.0 is the first release.
   limit "adjacent emphasis spans" to spans written with the same character; no behaviour changes.
 - `SPEC.md` §13 item 10 and §11.7 now say what the F4 tests showed about the importer's parser on Lyrics runs and
   interrupted blocks, and which two shapes remain open; no ruling or behaviour changes.
+- `SPEC.md` §8 and §9 are now headed "Syntax tree API" and "Typed view API", which changes their anchors; §8 says
+  its properties must not change, and §13 item 11 is no longer marked "for review"; no ruling or behaviour changes.
 
 ## [0.1.1] - 2026-12-06
 
