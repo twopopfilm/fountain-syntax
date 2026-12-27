@@ -23,6 +23,8 @@ release. 0.1.0 is the first release.
   item 11 detail that alters a digest needs a new scheme number; no ruling or behaviour changes.
 - `SPEC.md` §10.3 and the `canonical` docs now name the nested and literal emphasis shapes that don't round-trip, and
   limit "adjacent emphasis spans" to spans written with the same character; no behaviour changes.
+- `SPEC.md` §13 item 10 and §11.7 now say what the F4 tests showed about the importer's parser on Lyrics runs and
+  interrupted blocks, and which two shapes remain open; no ruling or behaviour changes.
 
 ## [0.1.1] - 2026-12-06
 
