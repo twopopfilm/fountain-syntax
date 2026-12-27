@@ -1769,8 +1769,8 @@ on the importer's own fixtures and nowhere else.
 | Unframed headings (`OFF-6`) | A heading line without blank lines around it is decided by the rulings in section 6; the importer's parser may decide it differently. |
 | `CUT TO:` forms (`OFF-9`, `OFF-23`) | Whether a `TO:` line is a Transition, a cue or Action depends on the blank lines and on trailing whitespace, and the parsers may disagree. |
 | A Note spanning two lines (`OFF-15`) | Hidden spans are deleted before the text is read here, so lines can join or vanish differently from the importer's result. |
-| Sections, Synopses or Lyrics inside a Dialogue block (`OFF-21`, `OFF-24`) | The block continues across them here, as one Dialogue element; the importer's parser may split it. |
-| Section, Page Break or Synopsis inside an Action paragraph (`OFF-21b`) | Here a Synopsis ends the Action group and a Section or Page Break does not; the importer's parser very probably makes each its own element, so the Action splits. |
+| Sections, Synopses or Lyrics inside a Dialogue block (`OFF-21`, `OFF-24`) | The block continues across them here, as one Dialogue element; the importer's parser ends the block at a Section or Lyrics line (section 13, item 10). |
+| Section, Page Break or Synopsis inside an Action paragraph (`OFF-21b`) | Here a Synopsis ends the Action group and a Section or Page Break does not; the importer's parser makes each its own element, so the Action splits. |
 | Tag text (`OFF-20`) | `#prop-coin` inside a line stays in the text; a line that starts with `#` is a Section here, which is not hashed. |
 | Title page edge cases (`OFF-17`) | Which opening lines form the title page decides which text is an element, so the parsers can differ on the first scene. |
 
@@ -2037,10 +2037,16 @@ maintainer on 2026-11-05.
    Transition is `Sigil`.
 10. **Oracle behaviour on multi-line Lyrics and interrupted blocks (scheme 1 parity).** *Partly settled on 2026-11-10:*
     the importer's merging of consecutive Action elements is settled by the captured scripts, where all six `text_sha`
-    values match with the merge (11.7, rule 4, `HASH1-27`). Still open: how the importer treats several `~` lines and a
-    Dialogue block or Action paragraph interrupted by a Section, Synopsis or Lyrics line. Only the F4 parity tests
-    (`HASH1-22`) settle those, and the merging of consecutive Dialogue lines was read from the parser's default
-    settings, not from a run of every shape. Scheme 2 does not depend on it.
+    values match with the merge (11.7, rule 4, `HASH1-27`). The captured scripts (`HASH1-21`, `HASH1-22`)
+    hold none of the other shapes. The F4 comparison with screenplay-tools 0.0.10, the importer's parser, covers most of
+    them (`docs/conformance/screenplay-tools.md`). It agrees with this library that each `~` line is its own line in the
+    scheme 1 text (`off/off-13d.fountain`) and that consecutive Dialogue lines merge (`off/off-12b.fountain`). It
+    differs on interrupted blocks: a Lyrics or Section line ends a Dialogue block there, and the text after it is Action
+    (`off/off-13a.fountain`, `off/off-21a.fountain`); a Section or Synopsis line splits an Action paragraph in two
+    (`off/off-21b.fountain`, `off/off-21c.fountain`). A scene with one of those shapes therefore gets a different scheme
+    1 hash here (11.7). That follows from the elements: these files have no scene heading, so no scene hash was
+    compared. Still open, because no corpus file isolates them: a Dialogue block interrupted only by a Synopsis, and an
+    Action paragraph with a Lyrics line directly under it. Scheme 2 does not depend on it.
 11. **Details of scheme 2 chosen by the writer, for review.** They are rules now, and a change to one that alters a
     digest needs a new scheme number (11, design rule 6): the `dual` flag is true for both cues of a pair and false for
     an unpaired caret; empty `~` lines are dropped from a Lyrics list but an empty extension group `()` is kept; the
