@@ -2039,9 +2039,9 @@ maintainer on 2026-11-05.
     the importer's merging of consecutive Action elements is settled by the captured scripts, where all six `text_sha`
     values match with the merge (11.7, rule 4, `HASH1-27`). The captured scripts (`HASH1-21`, `HASH1-22`)
     hold none of the other shapes. The F4 comparison with screenplay-tools 0.0.10, the importer's parser, covers most of
-    them (`docs/conformance/screenplay-tools.md`). It agrees with this library that each `~` line is its own Lyrics line
-    (`off/off-13d.fountain`) and that consecutive Dialogue lines merge (`off/off-12b.fountain`). It differs on
-    interrupted blocks: a Lyrics or Section line ends a Dialogue block there, and the text after it is Action
+    them (`docs/conformance/screenplay-tools.md`). It agrees with this library that each `~` line is its own line in the
+    scheme 1 text (`off/off-13d.fountain`) and that consecutive Dialogue lines merge (`off/off-12b.fountain`). It
+    differs on interrupted blocks: a Lyrics or Section line ends a Dialogue block there, and the text after it is Action
     (`off/off-13a.fountain`, `off/off-21a.fountain`); a Section or Synopsis line splits an Action paragraph in two
     (`off/off-21b.fountain`, `off/off-21c.fountain`). A scene with one of those shapes therefore gets a different scheme
     1 hash here (11.7). That follows from the elements: these files have no scene heading, so no scene hash was
