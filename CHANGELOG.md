@@ -6,6 +6,8 @@ release. 0.1.0 is the first release.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-28
+
 ### Changed
 
 - `SPEC.md` §4.11 and the `Run::Emphasis` docs now say that an unmatched opener keeps its slot under the 32-opener
@@ -68,6 +70,7 @@ release. 0.1.0 is the first release.
 
 - A WASM build for a browser playground, until after 0.1.
 
-[Unreleased]: https://github.com/twopopfilm/fountain-syntax/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/twopopfilm/fountain-syntax/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/twopopfilm/fountain-syntax/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/twopopfilm/fountain-syntax/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/twopopfilm/fountain-syntax/releases/tag/v0.1.0
