@@ -17,8 +17,8 @@ the text of fountain.io has no licence, so none of it is copied.
 5. [Extensions and feature flags](#5-extensions-and-feature-flags)
 6. [Decision table](#6-decision-table)
 7. [Diagnostics](#7-diagnostics)
-8. [Syntax tree API sketch](#8-syntax-tree-api-sketch)
-9. [Typed view API sketch](#9-typed-view-api-sketch)
+8. [Syntax tree API](#8-syntax-tree-api)
+9. [Typed view API](#9-typed-view-api)
 10. [Writer](#10-writer)
 11. [Hashes: elements, scenes and documents](#11-hashes-elements-scenes-and-documents)
 12. [Test IDs](#12-test-ids)
@@ -743,9 +743,9 @@ The six candidates listed in issue #9 are covered as follows.
 | `ambiguous-equals` | Info | A line that starts with `==` and is not a Page Break. | OFF-19b | `DIAG-ambiguous-equals` |
 | `sigil-in-dialogue` | Info | A line with a forcing sigil (`.`, `!`, `>`, `@`) directly inside a Dialogue block. | OFF-24b | `DIAG-sigil-in-dialogue` |
 
-## 8. Syntax tree API sketch
+## 8. Syntax tree API
 
-The main signatures the crate exports. Names are fixed for 0.1; the properties below may not change.
+The main signatures the crate exports. Names are fixed for 0.1; the properties below must not change.
 
 ### 8.1 Entry point and crate features
 
@@ -900,7 +900,7 @@ Two fields of the section 9 types have a rule of their own. The private scheme 1
 the scene (omitted when empty) and read as empty when absent (section 9 and 11.7). `SceneNumber::locked` exists only
 with the `locked-scene-numbers` feature and reads as `false` when absent.
 
-## 9. Typed view API sketch
+## 9. Typed view API
 
 Built on demand from the tree by `Document::screenplay()`. All types are plain owned data: they hold their own text, so
 a view can be built in memory (issue #12; a `Scene` with `Scene::new`), serialised and read back (issue #8) without the
@@ -2047,7 +2047,7 @@ maintainer on 2026-11-05.
     1 hash here (11.7). That follows from the elements: these files have no scene heading, so no scene hash was
     compared. Still open, because no corpus file isolates them: a Dialogue block interrupted only by a Synopsis, and an
     Action paragraph with a Lyrics line directly under it. Scheme 2 does not depend on it.
-11. **Details of scheme 2 chosen by the writer, for review.** They are rules now, and a change to one that alters a
+11. **Details of scheme 2 chosen by the writer.** They are rules now, and a change to one that alters a
     digest needs a new scheme number (11, design rule 6): the `dual` flag is true for both cues of a pair and false for
     an unpaired caret; empty `~` lines are dropped from a Lyrics list but an empty extension group `()` is kept; the
     stray lines of a title page are not hashed; the heading has no tag and is the first field of the scene hash;
