@@ -72,8 +72,11 @@ copies none of it and states only what is local to this repository:
 - The milestone prefix is `F`; `docs/brief.md` lists the milestones.
 - Track is `Fountain`.
 - A Backlog issue has no milestone and no parent.
-- Before promoting an issue to Todo, attach it to an open tracking issue of its F milestone; if there is none, the
-  maintainer opens or chooses one.
+- Before promoting an issue to Todo, attach it to the standing tracker of its F milestone. A `chore` needs
+  none.
+- A standing tracker stays open while its milestone is active: its body keeps an unticked close-out item, so
+  `/workflow:next` does not close it when its sub-issues are done. Only the maintainer ticks it. A new F milestone gets
+  its own tracker; if an active milestone has none, the maintainer opens or chooses one.
 
 ## Develop
 
